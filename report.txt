@@ -1,0 +1,66 @@
+======================================================================
+Ising 2D Monte Carlo — Final Report
+======================================================================
+Generated: 2026-11-04 14:46:01
+Project root: C:\Users\JapShop\Documents\ising2d
+
+----------------------------------------------------------------------
+1. Reference values (Onsager, 2D square lattice)
+----------------------------------------------------------------------
+  T_c       = 2.269185
+  nu        = 1.0
+  gamma/nu  = 1.75
+  beta/nu   = 0.125
+  alpha     = 0.0 (logarithmic)
+
+2. Binder analysis  [skipped: binder.csv not found]
+
+----------------------------------------------------------------------
+3. FSS analysis
+----------------------------------------------------------------------
+  Per-L extracted quantities:
+ L   chi_max   Cv_max   T_peak  Mabs_Tc
+ 8  2.072637 1.279289 2.469185 0.777656
+12  3.950811 1.478013 2.389185 0.743403
+16  6.716308 1.790419 2.369185 0.722828
+24 13.211343 1.800802 2.344185 0.647542
+32 23.728137 1.967182 2.314185 0.664238
+
+  gamma/nu  = 1.7517 +/- 0.0390   (Onsager 1.75, deviation 0.10%)
+  beta/nu   = 0.1325 +/- 0.0261   (Onsager 0.125, deviation 6.03%)
+  dCv/dlnL  = 0.4861 +/- 0.0822   (positive slope consistent with alpha=0)
+
+----------------------------------------------------------------------
+4. Thermodynamic observables (summary)
+----------------------------------------------------------------------
+  Global per-L extrema:
+  L=  8  chi_max=2.073 at T=2.469  Cv_max=1.279 at T=2.349
+  L= 12  chi_max=3.951 at T=2.389  Cv_max=1.478 at T=2.349
+  L= 16  chi_max=6.716 at T=2.369  Cv_max=1.790 at T=2.369
+  L= 24  chi_max=13.211 at T=2.344  Cv_max=1.801 at T=2.269
+  L= 32  chi_max=23.728 at T=2.314  Cv_max=1.967 at T=2.284
+
+----------------------------------------------------------------------
+5. Output files
+----------------------------------------------------------------------
+  plot_thermo.png        [exists]
+  plot_binder.png        [exists]
+  plot_fss.png           [exists]
+  check_onsager.png      [exists]
+  data/processed/thermo.csv     [exists]
+  data/processed/binder.csv     [missing]
+  data/processed/fss.csv        [exists]
+
+----------------------------------------------------------------------
+6. Notes on systematic effects
+----------------------------------------------------------------------
+  - Finite-size effects shift the chi peak to T > T_c for small L.
+    This is expected: T_c(L) = T_c(inf) + a L^{-1/nu}.
+  - Sample correlation is reduced by SAMPLE_EVERY but not fully removed;
+    error bars from jackknife/blocking are lower bounds on the true error.
+  - The number of L values (3) is minimal for a 3-parameter fit; adding
+    L=48 or L=64 would reduce the statistical uncertainty on gamma/nu
+    and beta/nu.
+  - Exponent extraction from only 3 L values has a systematic floor
+    of a few percent even if the simulation is exact.
+======================================================================
