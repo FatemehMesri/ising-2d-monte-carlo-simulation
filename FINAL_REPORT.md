@@ -57,9 +57,10 @@ Per-L extracted quantities:
 - **Finite-size shift of T_c:** the chi peak position scales as
   $T_c(L) = T_c(\infty) + a\, L^{-1/\nu}$, so small L systematically
   pushes the peak to higher T.
-- **Residual autocorrelation:** SAMPLE_EVERY reduces but does not
-  eliminate correlations; error bars from jackknife/blocking should be
-  treated as lower bounds.
+- **Residual autocorrelation and uncertainty:** SAMPLE_EVERY reduces but
+  does not eliminate correlations. Blocking errors and leave-one-size-out
+  sensitivity describe different aspects of uncertainty; neither is a
+  complete Monte Carlo uncertainty budget.
 - **Finite-size range:** five lattice sizes (L = 8, 12, 16, 24, 32) are
   included. The range is still limited, so the extracted exponents may
   retain finite-size and fitting-systematic effects.
