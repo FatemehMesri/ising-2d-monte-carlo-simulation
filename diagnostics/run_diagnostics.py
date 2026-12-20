@@ -168,7 +168,7 @@ def main() -> None:
     if args.block_sweeps % args.sample_every:
         parser.error("block-sweeps must be divisible by sample-every")
 
-    trace_rows, tau_rows, summary_rows = [], [], []
+    trace_rows, tau_rows, summary_rows, block_rows = [], [], [], []
     for li, size in enumerate(args.sizes):
         for ti, temperature in enumerate(TEMPERATURES):
             chains: dict[str, dict[str, np.ndarray]] = {}
@@ -200,7 +200,7 @@ def main() -> None:
                 summary[name + "_burnin_candidate_sweeps"] = candidate
                 for item in comparisons:
                     item.update({"L": size, "temperature": float(temperature), "observable": name})
-                    summary_rows.append(item)
+                    block_rows.append(item)
                 ok, difference, combined = tail_agreement(
                     chains["ordered"][name], chains["random"][name],
                     args.sample_every, args.tail_sweeps,
@@ -213,6 +213,7 @@ def main() -> None:
     write_csv(args.output / "burnin_traces.csv", trace_rows)
     write_csv(args.output / "tau_sokal.csv", tau_rows)
     write_csv(args.output / "burnin_summary.csv", summary_rows)
+    write_csv(args.output / "burnin_block_comparisons.csv", block_rows)
     plot_traces(trace_rows, args.output / "plots")
     print("Diagnostic results written to {}".format(args.output.resolve()))
 
