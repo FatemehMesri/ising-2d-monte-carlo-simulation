@@ -51,6 +51,7 @@ These diagnostics support the selected protocol near the critical temperature; t
 | run_ising.py | Production temperature scans, CSV outputs, plots |
 | diagnostics/run_diagnostics.py | Ordered/random start equilibration diagnostics |
 | tests/test_model.py | Unit tests for core model and estimators |
+| diagnostics/output/burnin_block_comparisons.csv | Per-block ordered/random comparisons produced when diagnostics are run |
 | requirements.txt | Python dependencies |
 | FINAL_REPORT.md, report.txt | Project report and numerical summary |
 | plot_thermo.png, plot_binder.png, plot_fss.png, check_onsager.png | Existing report figures |
@@ -86,7 +87,7 @@ A reduced check can be run with:
 
     python diagnostics/run_diagnostics.py --sizes 8 12 --sweeps 10000 --output diagnostics/smoke
 
-The outputs include burnin_traces.csv, tau_sokal.csv, burnin_summary.csv, and trace plots. The 60,000 sweeps refer to diagnostic chain length; the production equilibration setting is 20,000 sweeps.
+The outputs include burnin_traces.csv, tau_sokal.csv, burnin_summary.csv, burnin_block_comparisons.csv, and trace plots. The 60,000 sweeps refer to diagnostic chain length; the production equilibration setting is 20,000 sweeps.
 
 ## Run tests
 
