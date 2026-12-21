@@ -310,6 +310,7 @@ def _make_plots(rows: list[dict[str, Any]], output_dir: Path) -> None:
             legend.get_frame().set_linewidth(0.8)
             fig.tight_layout(pad=1.5)
             fig.savefig(output_dir / filename, dpi=260, bbox_inches="tight")
+            fig.savefig((output_dir / filename).with_suffix(".svg"), format="svg", bbox_inches="tight")
             plt.close(fig)
 
 
