@@ -51,11 +51,11 @@ These diagnostics support the selected protocol near the critical temperature; t
 | run_ising.py | Production temperature scans, CSV outputs, plots |
 | diagnostics/run_diagnostics.py | Ordered/random start equilibration diagnostics |
 | tests/test_model.py | Unit tests for core model and estimators |
-| diagnostics/output/burnin_block_comparisons.csv | Per-block ordered/random comparisons produced when diagnostics are run |
 | requirements.txt | Python dependencies |
 | FINAL_REPORT.md, report.txt | Project report and numerical summary |
-| Ising_Project_Complete_Data.xlsx | Complete Excel workbook supplied in the project handoff bundle |
-| plot_thermo.png, plot_binder.png, plot_fss.png, check_onsager.png | Existing report figures |
+| results/processed/ | `fss_summary.csv`, `thermo.csv`, `binder.csv` from the completed production run |
+| results/figures/ | `magnetization`, `susceptibility`, `specific_heat`, `binder` charts (SVG) |
+| diagnostics/output/ | `burnin_summary.csv`, `burnin_block_comparisons.csv`, `tau_sokal.csv` from the completed diagnostics run |
 
 ## Installation
 
@@ -80,10 +80,9 @@ Full production scan:
 
 Output is written to `results/processed` (`thermo.csv`, `binder.csv`,
 `fss_summary.csv`) and `results/figures`. The completed run's
-`fss_summary.csv` is committed. The complete `thermo.csv`, `binder.csv`,
-detailed diagnostic CSVs, and generated PNGs are included in the companion
-run-output archive; they are not all tracked in Git because the generated
-output directories are ignored by default.
+`fss_summary.csv`, `thermo.csv` and `binder.csv` are all committed.
+Rerunning `python run_ising.py` regenerates them together with the four PNG
+figures.
 
 ## Run equilibration diagnostics
 
@@ -93,35 +92,14 @@ A reduced check can be run with:
 
     python diagnostics/run_diagnostics.py --sizes 8 12 --sweeps 10000 --output diagnostics/smoke
 
-The outputs include burnin_traces.csv, tau_sokal.csv, burnin_summary.csv, burnin_block_comparisons.csv, and trace plots. The 60,000 sweeps refer to diagnostic chain length; the production equilibration setting is 20,000 sweeps.
+## Unit tests
 
-The diagnostic outputs provide per-observable candidate burn-in values,
-ordered/random block comparisons, and final-tail agreement flags. The
-completed run's `burnin_summary.csv` is committed under
-`diagnostics/output/`; detailed block comparisons and traces are retained
-with the run outputs.
-The completed diagnostic run shows that at `T_c - 0.04`, the final-tail
-comparison fails for both energy and `|m|` at L=12 and L=16. The absolute
-difference divided by the combined Sokal standard error is 2.16 and 2.04
-for L=12 (energy, `|m|`), and 2.18 and 2.53 for L=16. At L=12 and
-`T_c + 0.04`, the candidate burn-in is 55,000 sweeps for energy and
-15,000 sweeps for `|m|`. These are observable-specific diagnostic
-thresholds, not a blanket guarantee of equilibration.
+    python -m pytest tests/ -q
 
+## Finite-size scaling summary
 
-## Run tests
-
-    python -m pytest -q
-
-## Updated finite-size summary
-
-The updated `fss_summary.csv` reports `gamma_over_nu`, `beta_over_nu`,
-and `dCv_dlnL`, together with leave-one-size-out errors, propagated
-blocking errors, and estimates with grid-edge susceptibility-peak sizes
-removed. The `chi_peak_on_grid_edge` flag identifies a peak at either
-temperature-grid boundary, where the maximum is not bracketed.
-
-For the completed production run, `gamma_over_nu = 1.767192` (leave-one-size-out
+The production run yields the finite-size scaling estimates
+`gamma_over_nu = 1.767192` (leave-one-size-out
 error 0.020636; propagated blocking error 0.014712),
 `beta_over_nu = 0.132764` (errors 0.010504 and 0.006741), and
 `dCv_dlnL = 0.496150` (errors 0.013470 and 0.026217). With the grid-edge
@@ -135,14 +113,14 @@ runner does not export `Cv_max` or `T(Cv_max)`; do not relabel the
 
 The reported finite-size exponents are estimates over the five available lattice sizes. Leave-one-size-out sensitivity, where reported in the analysis, describes sensitivity to omitting a size; it is not a complete Monte Carlo uncertainty estimate. Blocking errors and finite-size fit sensitivity quantify different sources of variation and should not be conflated.
 
-Because alpha = 0, the exact specific heat has a logarithmic singularity. A positive fitted slope of C_V against ln L is consistent with increasing specific heat but does not by itself establish the logarithmic form. Binder crossings are linearly interpolated between adjacent temperature-grid points, limiting their resolution. The peak-shift fit uses the exact fixed value nu = 1.
+Because alpha = 0, the exact specific heat has a logarithmic singularity. A positive fitted slope of C_V against ln L is consistent with increasing specific heat but does not by itself establish the logarithmic form. The Binder cumulant U_4(T) is exported and plotted for every lattice size, but crossing points between sizes are not located, and no fit of T_c(infinity) to the chi-peak positions is performed.
 
 The burn-in comparison is performed at three temperatures around T_c, not all production temperatures. Finite-size effects, residual autocorrelation, and the finite temperature resolution should be considered when interpreting numerical estimates.
 
 ## Plot palette and figures
 
 All production plots use one fixed color assignment so a lattice size has the
-same color in every figure and in the Excel workbook:
+same color in every figure:
 
 | Lattice size | Color | Hex |
 |---:|---|---|
@@ -153,13 +131,12 @@ same color in every figure and in the Excel workbook:
 | L=32 | Dark green | `#006400` |
 
 Figures use a white chart area, subtle horizontal gridlines, clear titles,
-and a consistent legend, following an Excel-style presentation. They are
-regenerated by `run_ising.py` from `results/processed/thermo.csv`.
+and a consistent legend. They are regenerated by `run_ising.py` from
+`results/processed/thermo.csv`.
 
 Run `python run_ising.py` to regenerate the four production figures:
 `results/figures/magnetization.png`, `susceptibility.png`,
-`specific_heat.png`, and `binder.png`. The same colors and chart styling
-are used in the supplied Excel workbook.
+`specific_heat.png`, and `binder.png`.
 
 The rendered charts are also committed as independent SVG files for direct
 viewing or download:
@@ -168,9 +145,3 @@ viewing or download:
 - [Susceptibility](results/figures/susceptibility.svg)
 - [Specific heat](results/figures/specific_heat.svg)
 - [Binder cumulant](results/figures/binder.svg)
-
-The project handoff workbook, `Ising_Project_Complete_Data.xlsx`, contains
-an overview dashboard, editable Excel charts, full-precision production
-tables, FSS estimates, burn-in results, block comparisons, and Sokal
-autocorrelation estimates. The full 90,000-row trace CSV is included in the
-handoff ZIP archive rather than duplicated in the workbook.
