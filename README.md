@@ -120,6 +120,12 @@ blocking errors, and estimates with grid-edge susceptibility-peak sizes
 removed. The `chi_peak_on_grid_edge` flag identifies a peak at either
 temperature-grid boundary, where the maximum is not bracketed.
 
+For the completed production run, `gamma_over_nu = 1.767192` (leave-one-size-out
+error 0.020636; propagated blocking error 0.014712),
+`beta_over_nu = 0.132764` (errors 0.010504 and 0.006741), and
+`dCv_dlnL = 0.496150` (errors 0.013470 and 0.026217). With the grid-edge
+size L=8 omitted, `gamma_over_nu = 1.753704`.
+
 `dCv_dlnL` is fitted using `Cv_at_nearest_Tc`, not `Cv_max`. The current
 runner does not export `Cv_max` or `T(Cv_max)`; do not relabel the
 `Cv_at_nearest_Tc` column as a maximum.
