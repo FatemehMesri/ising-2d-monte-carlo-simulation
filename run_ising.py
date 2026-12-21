@@ -125,37 +125,94 @@ def simulate_point(
     return result
 
 
+def _slope(x: np.ndarray, y: np.ndarray) -> float:
+    return float(np.polyfit(x, y, 1)[0])
+
+
+def _exponents(sizes, chi_peaks, abs_m, cv) -> np.ndarray:
+    """Return gamma/nu, beta/nu and dCv/dlnL from log-log / semi-log slopes."""
+    ln_l = np.log(np.asarray(sizes, dtype=float))
+    return np.array([
+        _slope(ln_l, np.log(chi_peaks)),
+        -_slope(ln_l, np.log(abs_m)),
+        _slope(ln_l, cv),
+    ])
+
+
+def _leave_one_size_out_error(sizes, chi_peaks, abs_m, cv) -> np.ndarray:
+    """Jackknife error from dropping each lattice size in turn (sensitivity to the size range)."""
+    n = len(sizes)
+    reps = np.array([
+        _exponents(np.delete(sizes, i), np.delete(chi_peaks, i),
+                   np.delete(abs_m, i), np.delete(cv, i))
+        for i in range(n)
+    ])
+    return np.sqrt((n - 1) / n * np.sum((reps - reps.mean(axis=0)) ** 2, axis=0))
+
+
+def _block_error_propagation(sizes, chi_peaks, abs_m, cv, chi_se, abs_m_se, cv_se, draws=5000):
+    """Monte Carlo propagation of the blocking errors of chi_max, |m|(Tc) and Cv(Tc) into the exponents.
+
+    Ignores the bias from taking a maximum on a discrete temperature grid.
+    """
+    if not all(np.all(np.isfinite(e)) for e in (chi_se, abs_m_se, cv_se)):
+        return np.full(3, np.nan)
+    rng = np.random.default_rng(12345)
+    out = np.array([
+        _exponents(sizes, rng.normal(chi_peaks, chi_se), rng.normal(abs_m, abs_m_se), rng.normal(cv, cv_se))
+        for _ in range(draws)
+    ])
+    return out.std(axis=0, ddof=1)
+
+
 def finite_size_summary(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Summarize susceptibility peaks and observables near the exact Tc."""
+    """Summarize susceptibility peaks and observables near the exact Tc.
+
+    Besides the exponents, it reports (i) a leave-one-size-out error, (ii) the propagated
+    blocking error, and (iii) a flag for sizes whose chi peak lies on the edge of the
+    temperature grid (the maximum is then not bracketed). Exponents are also given with
+    those sizes removed.
+    """
     sizes = sorted({int(row["L"]) for row in rows})
     summary: list[dict[str, Any]] = []
-    chi_peaks: list[float] = []
-    abs_m_at_tc: list[float] = []
-    cv_at_tc: list[float] = []
+    chi_peaks, abs_m_at_tc, cv_at_tc = [], [], []
+    chi_se, abs_m_se, cv_se, on_edge = [], [], [], []
 
     for size in sizes:
         group = [row for row in rows if int(row["L"]) == size]
+        temps = [float(row["temperature"]) for row in group]
         peak = max(group, key=lambda row: float(row["susceptibility"]))
         at_tc = min(group, key=lambda row: abs(float(row["temperature"]) - TC_EXACT))
         chi_peaks.append(float(peak["susceptibility"]))
         abs_m_at_tc.append(float(at_tc["abs_magnetization_per_spin"]))
         cv_at_tc.append(float(at_tc["specific_heat"]))
+        chi_se.append(float(peak.get("susceptibility_block_se", float("nan"))))
+        abs_m_se.append(float(at_tc.get("abs_magnetization_per_spin_block_se", float("nan"))))
+        cv_se.append(float(at_tc.get("specific_heat_block_se", float("nan"))))
+        on_edge.append(float(peak["temperature"]) in (min(temps), max(temps)))
         summary.append({
             "L": size,
             "chi_max_on_grid": float(peak["susceptibility"]),
             "T_at_chi_max_on_grid": float(peak["temperature"]),
+            "chi_peak_on_grid_edge": bool(on_edge[-1]),
             "abs_m_at_nearest_Tc": float(at_tc["abs_magnetization_per_spin"]),
             "Cv_at_nearest_Tc": float(at_tc["specific_heat"]),
         })
 
     if len(sizes) >= 3 and all(x > 0 for x in chi_peaks + abs_m_at_tc):
-        gamma_nu = float(np.polyfit(np.log(sizes), np.log(chi_peaks), 1)[0])
-        beta_nu = float(-np.polyfit(np.log(sizes), np.log(abs_m_at_tc), 1)[0])
-        cv_slope = float(np.polyfit(np.log(sizes), cv_at_tc, 1)[0])
+        s, c, m, v = (np.asarray(x, dtype=float) for x in (sizes, chi_peaks, abs_m_at_tc, cv_at_tc))
+        value = _exponents(s, c, m, v)
+        loo = _leave_one_size_out_error(s, c, m, v) if len(sizes) >= 4 else np.full(3, np.nan)
+        blk = _block_error_propagation(s, c, m, v, np.asarray(chi_se), np.asarray(abs_m_se), np.asarray(cv_se))
+        keep = ~np.asarray(on_edge)
+        value_ok = _exponents(s[keep], c[keep], m[keep], v[keep]) if keep.sum() >= 3 else np.full(3, np.nan)
+        names = ("gamma_over_nu", "beta_over_nu", "dCv_dlnL")
         for item in summary:
-            item["gamma_over_nu_loglog_slope"] = gamma_nu
-            item["beta_over_nu_loglog_slope"] = beta_nu
-            item["dCv_dlnL_loglog_slope"] = cv_slope
+            for k, name in enumerate(names):
+                item[name] = float(value[k])
+                item[name + "_leave_one_size_out_err"] = float(loo[k])
+                item[name + "_block_propagated_err"] = float(blk[k])
+                item[name + "_without_grid_edge_sizes"] = float(value_ok[k])
     return summary
 
 
