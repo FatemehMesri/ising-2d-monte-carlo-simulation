@@ -2,7 +2,10 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ipynb_checkpoints/
-results/
-diagnostics/output/
+results/figures/
+results_smoke/
+results_*/
+diagnostics/output/burnin_traces.csv
+diagnostics/output/plots/
 *.egg-info/
 .DS_Store
