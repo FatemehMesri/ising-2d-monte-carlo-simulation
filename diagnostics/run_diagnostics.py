@@ -27,6 +27,7 @@ from ising_model import Ising2D, sokal_tau_int
 TC = 2.0 / np.log(1.0 + np.sqrt(2.0))
 SIZES = (8, 12, 16, 24, 32)
 TEMPERATURES = (TC - 0.04, TC, TC + 0.04)
+START_COLORS = {"ordered": "#000000", "random": "#800020"}
 
 
 def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
@@ -126,27 +127,56 @@ def tail_agreement(
 
 
 def plot_traces(rows: list[dict[str, Any]], directory: Path) -> None:
+    """Plot ordered/random traces with a restrained Excel-like white theme."""
     import matplotlib.pyplot as plt
 
     directory.mkdir(parents=True, exist_ok=True)
-    cases = sorted({(int(r["L"]), float(r["temperature"])) for r in rows})
-    for size, temperature in cases:
-        fig, axes = plt.subplots(2, 1, figsize=(9, 6), sharex=True)
-        subset = [r for r in rows if int(r["L"]) == size and float(r["temperature"]) == temperature]
-        for start in ("ordered", "random"):
-            group = sorted((r for r in subset if r["initial_state"] == start), key=lambda r: r["sweep"])
-            axes[0].plot([r["sweep"] for r in group], [r["energy_per_spin"] for r in group], label=start)
-            axes[1].plot([r["sweep"] for r in group], [r["abs_magnetization_per_spin"] for r in group], label=start)
-        axes[0].set_ylabel("Energy per spin")
-        axes[1].set_ylabel("Absolute magnetization per spin")
-        axes[1].set_xlabel("Monte Carlo sweep")
-        axes[0].legend()
-        axes[1].legend()
-        fig.suptitle("Burn-in comparison: L={}, T={:.5f}".format(size, temperature))
-        fig.tight_layout()
-        filename = "burnin_L{}_T{}.png".format(size, "{:.5f}".format(temperature).replace(".", "p"))
-        fig.savefig(directory / filename, dpi=160)
-        plt.close(fig)
+    grouped: dict[tuple[int, float], dict[str, list[dict[str, Any]]]] = {}
+    for row in rows:
+        case = (int(row["L"]), float(row["temperature"]))
+        grouped.setdefault(case, {"ordered": [], "random": []})[row["initial_state"]].append(row)
+    cases = sorted(grouped)
+    with plt.rc_context({
+        "font.family": "DejaVu Sans", "font.size": 8.5,
+        "axes.titlesize": 10.5, "axes.titleweight": "semibold",
+        "axes.labelsize": 9, "legend.fontsize": 8.5,
+        "figure.facecolor": "white", "axes.facecolor": "white",
+    }):
+        for size, temperature in cases:
+            fig, axes = plt.subplots(2, 1, figsize=(9.2, 6.0), sharex=True)
+            fig.patch.set_facecolor("white")
+            subset = grouped[(size, temperature)]
+            for start in ("ordered", "random"):
+                group = sorted(subset[start], key=lambda r: r["sweep"])
+                color = START_COLORS[start]
+                axes[0].plot(
+                    [r["sweep"] for r in group], [r["energy_per_spin"] for r in group],
+                    label=start, color=color, linewidth=1.35,
+                )
+                axes[1].plot(
+                    [r["sweep"] for r in group], [r["abs_magnetization_per_spin"] for r in group],
+                    label=start, color=color, linewidth=1.35,
+                )
+            axes[0].set_ylabel("Energy per spin")
+            axes[1].set_ylabel("Absolute magnetization per spin")
+            axes[1].set_xlabel("Monte Carlo sweep")
+            for ax in axes:
+                ax.set_axisbelow(True)
+                ax.grid(axis="y", color="#D9D9D9", linewidth=0.6)
+                ax.grid(axis="x", visible=False)
+                ax.spines["top"].set_visible(False)
+                ax.spines["right"].set_visible(False)
+                ax.spines["left"].set_color("#777777")
+                ax.spines["bottom"].set_color("#777777")
+                ax.legend(
+                    loc="best", frameon=True, fancybox=False, framealpha=1,
+                    facecolor="white", edgecolor="#B7B7B7",
+                )
+            fig.suptitle("Burn-in comparison: L={}, T={:.5f}".format(size, temperature), y=0.99)
+            fig.tight_layout(rect=(0, 0, 1, 0.97))
+            filename = "burnin_L{}_T{}.png".format(size, "{:.5f}".format(temperature).replace(".", "p"))
+            fig.savefig(directory / filename, dpi=220, bbox_inches="tight", facecolor="white")
+            plt.close(fig)
 
 
 def main() -> None:
