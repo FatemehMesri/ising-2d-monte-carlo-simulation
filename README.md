@@ -161,6 +161,14 @@ Run `python run_ising.py` to regenerate the four production figures:
 `specific_heat.png`, and `binder.png`. The same colors and chart styling
 are used in the supplied Excel workbook.
 
+The rendered charts are also committed as independent SVG files for direct
+viewing or download:
+
+- [Magnetization](results/figures/magnetization.svg)
+- [Susceptibility](results/figures/susceptibility.svg)
+- [Specific heat](results/figures/specific_heat.svg)
+- [Binder cumulant](results/figures/binder.svg)
+
 The project handoff workbook, `Ising_Project_Complete_Data.xlsx`, contains
 an overview dashboard, editable Excel charts, full-precision production
 tables, FSS estimates, burn-in results, block comparisons, and Sokal
