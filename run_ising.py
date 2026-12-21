@@ -23,6 +23,17 @@ from ising_model import Ising2D, sokal_tau_int, thermodynamic_observables
 
 TC_EXACT = 2.0 / np.log(1.0 + np.sqrt(2.0))
 DEFAULT_SIZES = (8, 12, 16, 24, 32)
+
+# Consistent lattice-size palette for all production plots and Excel charts.
+# Old Matplotlib cycle mapping: blue -> black, orange -> brown, green -> dark purple,
+# red -> burgundy, purple -> dark green.
+SIZE_COLORS = {
+    8: "#000000",
+    12: "#8B4513",
+    16: "#4B0082",
+    24: "#800020",
+    32: "#006400",
+}
 DEFAULT_TEMPERATURES = TC_EXACT + 0.02 * np.arange(-10, 17, dtype=float)
 
 
@@ -228,37 +239,78 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
 
 
 def _make_plots(rows: list[dict[str, Any]], output_dir: Path) -> None:
+    """Create Excel-inspired figures using the fixed SIZE_COLORS mapping."""
     import matplotlib.pyplot as plt
 
     output_dir.mkdir(parents=True, exist_ok=True)
     observables = (
-        ("abs_magnetization_per_spin", "Absolute magnetization per spin", "magnetization.png"),
-        ("susceptibility", "Susceptibility", "susceptibility.png"),
-        ("specific_heat", "Specific heat", "specific_heat.png"),
-        ("binder_cumulant", "Binder cumulant", "binder.png"),
+        ("abs_magnetization_per_spin", "Absolute magnetization per spin", "Absolute Magnetization vs Temperature", "magnetization.png"),
+        ("susceptibility", "Susceptibility", "Magnetic Susceptibility vs Temperature", "susceptibility.png"),
+        ("specific_heat", "Specific heat", "Specific Heat vs Temperature", "specific_heat.png"),
+        ("binder_cumulant", "Binder cumulant", "Binder Cumulant vs Temperature", "binder.png"),
     )
     sizes = sorted({int(row["L"]) for row in rows})
-    for key, ylabel, filename in observables:
-        fig, ax = plt.subplots(figsize=(7.2, 5.0))
-        for size in sizes:
-            group = sorted(
-                (row for row in rows if int(row["L"]) == size),
-                key=lambda row: float(row["temperature"]),
+    with plt.rc_context({
+        "font.family": "DejaVu Sans",
+        "font.size": 9,
+        "axes.titlesize": 12,
+        "axes.titleweight": "semibold",
+        "axes.labelsize": 10,
+        "xtick.labelsize": 9,
+        "ytick.labelsize": 9,
+        "legend.fontsize": 9,
+        "figure.facecolor": "white",
+        "axes.facecolor": "white",
+        "savefig.facecolor": "white",
+    }):
+        for key, ylabel, title, filename in observables:
+            fig, ax = plt.subplots(figsize=(9.2, 5.7))
+            fig.patch.set_facecolor("white")
+            ax.set_facecolor("white")
+            for size in sizes:
+                group = sorted(
+                    (row for row in rows if int(row["L"]) == size),
+                    key=lambda row: float(row["temperature"]),
+                )
+                color = SIZE_COLORS.get(size, "#444444")
+                ax.plot(
+                    [float(row["temperature"]) for row in group],
+                    [float(row[key]) for row in group],
+                    color=color,
+                    linewidth=1.9,
+                    marker="o",
+                    markersize=4.0,
+                    markerfacecolor=color,
+                    markeredgecolor=color,
+                    markeredgewidth=0.7,
+                    label="L={}".format(size),
+                )
+            ax.axvline(
+                TC_EXACT, color="#666666", linestyle=(0, (5, 3)),
+                linewidth=1.15, label="Exact $T_c$", zorder=0,
             )
-            ax.plot(
-                [row["temperature"] for row in group],
-                [row[key] for row in group],
-                marker="o",
-                markersize=3,
-                label="L={}".format(size),
+            ax.set_title(title, pad=11, color="#222222")
+            ax.set_xlabel("Temperature (J/kB units)", labelpad=8, color="#333333")
+            ax.set_ylabel(ylabel, labelpad=8, color="#333333")
+            ax.set_axisbelow(True)
+            ax.grid(axis="y", color="#D9D9D9", linewidth=0.7)
+            ax.grid(axis="x", visible=False)
+            for side in ("top", "right"):
+                ax.spines[side].set_visible(False)
+            for side in ("left", "bottom"):
+                ax.spines[side].set_color("#777777")
+                ax.spines[side].set_linewidth(0.8)
+            ax.tick_params(axis="both", colors="#444444", width=0.7, length=3)
+            ax.margins(x=0.02)
+            legend = ax.legend(
+                loc="best", ncol=3, frameon=True, fancybox=False,
+                framealpha=1.0, facecolor="white", edgecolor="#B7B7B7",
+                borderpad=0.65, handlelength=2.2, columnspacing=1.2,
             )
-        ax.axvline(TC_EXACT, color="black", linestyle="--", linewidth=1.0, label="Exact Tc")
-        ax.set_xlabel("Temperature (J/kB units)")
-        ax.set_ylabel(ylabel)
-        ax.legend()
-        fig.tight_layout()
-        fig.savefig(output_dir / filename, dpi=180)
-        plt.close(fig)
+            legend.get_frame().set_linewidth(0.8)
+            fig.tight_layout(pad=1.5)
+            fig.savefig(output_dir / filename, dpi=260, bbox_inches="tight")
+            plt.close(fig)
 
 
 def main() -> None:
