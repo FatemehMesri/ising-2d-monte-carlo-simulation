@@ -1,7 +1,7 @@
 # Ising 2D Monte Carlo — Final Report
 
-**Code revision:** 2026-12-20
-**Execution status:** Updated analysis code is committed on this branch; a fresh production run is still required before publishing refreshed numerical tables.
+**Production run:** 2026-12-20
+**Protocol:** 20,000 equilibration sweeps; 60,000 measurement sweeps; sampling every 10 sweeps.
 
 ## 1. Model and Method
 
@@ -21,45 +21,47 @@ with $J = k_B = 1$. Simulations use Metropolis dynamics. The production protocol
 | $\beta/\nu$ | 1/8 = 0.125 |
 | $\alpha$ | 0 (logarithmic) |
 
-## 4. Finite-size scaling (updated analysis)
+## 4. Finite-size scaling
 
-The updated production runner writes `results/processed/fss_summary.csv`.
-For each lattice size, it reports the susceptibility maximum on the sampled
-temperature grid, the temperature at that maximum, whether the maximum is on
-a grid boundary, `|m|` at the nearest sampled temperature to the exact
-critical temperature, and `C_v` at that same temperature.
+Per-size values from the completed production run:
 
-The global exponent estimates are written in the columns
-`gamma_over_nu`, `beta_over_nu`, and `dCv_dlnL`. Their uncertainty and
-sensitivity columns are:
+| L | chi_max_on_grid | T_at_chi_max | Peak at grid edge? | abs_m_at_nearest_Tc | Cv_at_nearest_Tc |
+|---:|---:|---:|:---:|---:|---:|
+| 8 | 1.779945 | 2.589185 | Yes | 0.778932 | 1.149496 |
+| 12 | 3.670108 | 2.429185 | No | 0.736273 | 1.335538 |
+| 16 | 6.204803 | 2.389185 | No | 0.717432 | 1.485045 |
+| 24 | 12.617933 | 2.349185 | No | 0.679520 | 1.682192 |
+| 32 | 20.508313 | 2.349185 | No | 0.644030 | 1.837041 |
 
-- `*_leave_one_size_out_err`: jackknife-style sensitivity to omitting each
-  lattice size in turn (available when at least four sizes are present).
-- `*_block_propagated_err`: Monte Carlo propagation of the blocking errors
-  for the susceptibility peak, `|m|(T_c)`, and `C_v(T_c)`.
-- `*_without_grid_edge_sizes`: exponent estimates after omitting sizes whose
-  susceptibility maximum lies at either edge of the temperature grid.
+Global exponent estimates and their two distinct uncertainty measures:
 
-The updated production CSVs are not present in this repository snapshot.
-Consequently, refreshed per-size tables and exponent estimates are not
-reproduced here; they must be populated from the CSVs produced by a new
-`python run_ising.py` execution. Values in the previous report snapshot
-must not be presented as results from the updated analysis.
+| Quantity | Estimate | Leave-one-size-out error | Propagated blocking error |
+|---|---:|---:|---:|
+| gamma/nu | 1.767192 | 0.020636 | 0.014712 |
+| beta/nu | 0.132764 | 0.010504 | 0.006741 |
+| dCv/dlnL using Cv(Tc) | 0.496150 | 0.013470 | 0.026217 |
 
-## 5. Thermodynamic observables
+With the grid-edge size L=8 omitted, the corresponding estimates are
+gamma/nu = 1.753704, beta/nu = 0.136097, and dCv/dlnL = 0.507644.
+L=8 has its susceptibility maximum at the upper temperature-grid boundary
+(T = 2.589185), so this maximum is not bracketed by the sampled grid.
 
-The current summary exports `chi_max_on_grid`,
-`T_at_chi_max_on_grid`, `chi_peak_on_grid_edge`,
-`abs_m_at_nearest_Tc`, and `Cv_at_nearest_Tc`. It does not calculate
-`Cv_max` or `T(Cv_max)`. The latter pair must therefore not be reported
-under those names unless a separate calculation is added to the production
-code.
+## 5. Thermodynamic observables and definitions
 
-In particular, `dCv_dlnL` is calculated from `C_v` at the nearest sampled
-temperature to (T_c), not from the maximum of (C_v). These are distinct
-quantities and must be labelled accordingly.
+The per-size table reports `chi_max_on_grid`, `T_at_chi_max_on_grid`,
+`chi_peak_on_grid_edge`, `abs_m_at_nearest_Tc`, and
+`Cv_at_nearest_Tc`. The production runner does not calculate
+`Cv_max` or `T(Cv_max)`; those columns are therefore not reported.
 
-## 6. Systematic effects and limitations
+The fitted `dCv/dlnL` uses (C_v) at the nearest sampled temperature to
+(T_c), not the maximum of (C_v). These are different observables and
+must not be assigned the same label.
+
+## 6. Equilibration diagnostics
+
+For the completed ordered/random diagnostic chains, the final-tail comparison at (T_c - 0.04) fails the two-combined-standard-error criterion for both energy and absolute magnetization at L=12 and L=16. The absolute difference divided by the combined Sokal standard error is 2.16 and 2.04 for L=12, and 2.18 and 2.53 for L=16, respectively. At L=12 and (T_c + 0.04), the energy candidate burn-in is 55,000 sweeps; the absolute-magnetization candidate is 15,000 sweeps. A candidate burn-in is a diagnostic threshold, not proof of equilibration at every production temperature.
+
+## 7. Systematic effects and limitations
 
 - **Finite-size shift of T_c:** the chi peak position scales as
   $T_c(L) = T_c(\infty) + a\, L^{-1/\nu}$, so small L systematically
@@ -75,7 +77,7 @@ quantities and must be labelled accordingly.
   than vectorised Metropolis for L ≤ 32, so Metropolis was used
   throughout.
 
-## 7. Files
+## 8. Files
 
 - `check_onsager.png`
 - `plot_binder.png`
