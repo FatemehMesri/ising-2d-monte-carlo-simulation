@@ -1,8 +1,8 @@
 ======================================================================
 Ising 2D Monte Carlo — Final Report
 ======================================================================
-Generated: 2026-11-04 14:46:01
-Project root: C:\Users\JapShop\Documents\ising2d
+Code revision: 2026-12-20
+Execution status: Updated analysis code is committed on this branch; a fresh production run is still required before publishing refreshed numerical tables.
 
 ----------------------------------------------------------------------
 1. Reference values (Onsager, 2D square lattice)
