@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - fix/restore-real-output-data
+      - main
     paths:
       - ".github/workflows/regenerate-data.yml"
       - "run_ising.py"
