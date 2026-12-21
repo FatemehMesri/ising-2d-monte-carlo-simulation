@@ -15,11 +15,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import sys
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repository root
 from ising_model import Ising2D, sokal_tau_int
 
 TC = 2.0 / np.log(1.0 + np.sqrt(2.0))
