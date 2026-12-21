@@ -1,7 +1,7 @@
 # Ising 2D Monte Carlo — Final Report
 
-**Generated:** 2026-11-04 14:46
-**Project root:** `C:\Users\JapShop\Documents\ising2d`
+**Code revision:** 2026-12-20
+**Execution status:** Updated analysis code is committed on this branch; a fresh production run is still required before publishing refreshed numerical tables.
 
 ## 1. Model and Method
 
@@ -9,8 +9,7 @@ Two-dimensional Ising model on a square lattice with periodic boundary condition
 
 $$\mathcal{H} = -J \sum_{\langle i,j \rangle} \sigma_i \sigma_j, \qquad \sigma_i \in \{-1,+1\}$$
 
-with $J = k_B = 1$. Simulations use Metropolis dynamics; equilibration and
-the production protocol uses 20,000 equilibration sweeps, 60,000 measurement sweeps, and sampling every 10 sweeps.
+with $J = k_B = 1$. Simulations use Metropolis dynamics. The production protocol uses 20,000 equilibration sweeps, 60,000 measurement sweeps, and sampling every 10 sweeps.
 
 ## 2. Reference (Onsager)
 
