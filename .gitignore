@@ -2,7 +2,6 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ipynb_checkpoints/
-results/figures/
 results_smoke/
 results_*/
 diagnostics/output/burnin_traces.csv
